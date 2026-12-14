@@ -167,6 +167,7 @@ const quizManager = new QuizManager({
       if (snap.question.kind === 'bronch_orifice') {
         setBronchMode('orifice');
         state.stationId = snap.question.stationId;
+        if (window.innerWidth <= 760) setMobileLayout('split-bronch');
       }
       if (snap.question.kind === 'iaslc_node') {
         state.showIaslc = true;
@@ -802,16 +803,25 @@ el.btnUseBuiltInCt.addEventListener('click', () => {
   syncAllViews();
 });
 
-// ==================== Mobile Tabs & PWA ====================
-document.querySelectorAll('.mobile-tab').forEach((tab) => {
-  tab.addEventListener('click', () => {
-    const target = tab.dataset.panel;
-    document.querySelectorAll('.mobile-tab').forEach((t) => t.classList.toggle('active', t === tab));
-    document.querySelectorAll('.pane').forEach((p) => {
-      p.classList.toggle('active-mobile', p.dataset.panel === target);
-    });
-    window.dispatchEvent(new Event('resize'));
+// ==================== Mobile Split-View Live Sync Tabs ====================
+const workstationEl = document.querySelector('.workstation');
+function setMobileLayout(layout) {
+  if (!workstationEl || !layout) return;
+  workstationEl.dataset.mobileLayout = layout;
+  document.querySelectorAll('.mobile-tab').forEach((t) => {
+    t.classList.toggle('active', t.dataset.layout === layout);
   });
+  setTimeout(() => {
+    window.dispatchEvent(new Event('resize'));
+    syncAllViews();
+  }, 30);
+}
+if (workstationEl) {
+  workstationEl.dataset.mobileLayout = 'split-3d';
+}
+
+document.querySelectorAll('.mobile-tab').forEach((tab) => {
+  tab.addEventListener('click', () => setMobileLayout(tab.dataset.layout));
 });
 
 let deferredInstallPrompt = null;
