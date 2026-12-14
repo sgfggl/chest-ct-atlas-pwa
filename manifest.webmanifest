@@ -1,0 +1,21 @@
+{
+  "name": "胸部CT三维解剖与气管镜肺段对照图谱",
+  "short_name": "胸部CT肺段图谱",
+  "description": "面向临床医生与医学生的胸部CT横切面、3D立体纵向视图与支气管镜肺段开口三向联动交互图谱 PWA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090e1a",
+  "theme_color": "#0f172a",
+  "lang": "zh-CN",
+  "categories": ["medical", "education", "reference"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

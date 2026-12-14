@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#082f49"/>
+    </linearGradient>
+    <linearGradient id="lung" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <!-- Outer CT Ring -->
+  <circle cx="256" cy="256" r="204" fill="none" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="6" stroke-dasharray="14 10"/>
+  <!-- Left & Right Lung Silhouettes -->
+  <path d="M236 146 C188 156 132 224 128 318 C126 364 162 390 210 384 C230 381 240 364 240 340 L240 162 Z" fill="url(#lung)" stroke="#38bdf8" stroke-width="6"/>
+  <path d="M276 146 C324 156 380 224 384 318 C386 364 350 390 302 384 C282 381 272 364 272 340 L272 162 Z" fill="url(#lung)" stroke="#38bdf8" stroke-width="6"/>
+  <!-- Trachea & Bronchial Tree -->
+  <path d="M256 96 L256 210 M256 210 L204 256 M204 256 L176 232 M204 256 L178 308 M256 210 L308 256 M308 256 L336 236 M308 256 L332 312" fill="none" stroke="#f8fafc" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Axial Cutting Plane Line -->
+  <line x1="76" y1="256" x2="436" y2="256" stroke="#22d3ee" stroke-width="6" stroke-dasharray="10 8"/>
+  <circle cx="256" cy="256" r="12" fill="#22d3ee"/>
+</svg>

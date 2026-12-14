@@ -1,0 +1,6 @@
+.DS_Store
+datasets/raw/
+*.nrrd
+*.nii
+*.nii.gz
+node_modules/

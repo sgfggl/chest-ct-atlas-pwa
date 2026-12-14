@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>胸部CT三维解剖与气管镜肺段对照图谱 V2</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="logo" class="brand-icon" />
+        <div class="brand-text">
+          <h1>胸部CT三维解剖与气管镜肺段图谱</h1>
+          <span class="brand-sub">CT横切面 · 3D立体纵向 · IASLC淋巴结 · V2虚拟支气管镜</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="search-wrap">
+          <input id="structureSearch" type="search" placeholder="搜索结构/血管/肺段/淋巴结 (如 S6, 4R, 7组)..." autocomplete="off" />
+          <div id="searchDropdown" class="search-dropdown hidden"></div>
+        </div>
+        <button id="btnQuizMode" class="btn btn-quiz" title="开启隐藏标注盲测模式">盲测模式</button>
+        <button id="btnRealCt" class="btn btn-secondary" title="导入或切换公开匿名真实胸部CT数据包">真实 CT</button>
+        <button id="btnCatalog" class="btn btn-secondary" title="解剖与淋巴结目录">目录</button>
+        <button id="btnInstallPwa" class="btn btn-primary hidden" title="安装到桌面">安装</button>
+      </div>
+    </header>
+
+    <!-- Blind-Test Quiz Banner (Hidden unless Quiz Mode active) -->
+    <section id="quizBanner" class="quiz-banner hidden" aria-live="polite">
+      <div class="quiz-left">
+        <div class="segmented-control" id="quizTrackGroup">
+          <button class="seg-btn active" data-track="mixed">综合盲测</button>
+          <button class="seg-btn" data-track="ct_segment">CT 肺段</button>
+          <button class="seg-btn" data-track="bronch_orifice">气管镜开口</button>
+          <button class="seg-btn" data-track="iaslc_node">IASLC 淋巴结</button>
+        </div>
+        <div class="quiz-prompt-wrap">
+          <div id="quizPrompt" class="quiz-prompt">准备开始盲测...</div>
+          <div id="quizHint" class="quiz-hint"></div>
+        </div>
+      </div>
+      <div class="quiz-right">
+        <span id="quizScore" class="badge badge-cyan">得分 0/0 (0%) · 连对 0</span>
+        <button id="btnQuizNext" class="btn btn-sm btn-primary">下一题</button>
+        <button id="btnQuizExit" class="btn btn-sm btn-secondary">退出盲测</button>
+      </div>
+    </section>
+
+    <!-- Mobile Tab Bar -->
+    <nav class="mobile-tabs" aria-label="视图切换">
+      <button class="mobile-tab active" data-panel="ct">CT 横切面</button>
+      <button class="mobile-tab" data-panel="3d">3D / 纵向</button>
+      <button class="mobile-tab" data-panel="bronch">气管镜 / V2</button>
+    </nav>
+
+    <!-- Main 3-Pane Workstation -->
+    <main class="workstation">
+      <!-- Pane 1: 3D Thorax & Longitudinal View -->
+      <section class="pane pane-3d" data-panel="3d">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>立体纵向视图</h2>
+            <div class="segmented-control" id="longitudinalModeGroup">
+              <button class="seg-btn active" data-mode="3d">3D 体渲染</button>
+              <button class="seg-btn" data-mode="coronal">真实冠状面</button>
+              <button class="seg-btn" data-mode="minip">气道 MinIP</button>
+              <button class="seg-btn" data-mode="sagittal">真实矢状面</button>
+            </div>
+          </div>
+          <div class="pane-tools" id="threeDTools">
+            <button class="chip-btn active" data-cam="front">正面</button>
+            <button class="chip-btn" data-cam="right">右侧</button>
+            <button class="chip-btn" data-cam="back">背面</button>
+            <button class="chip-btn" data-cam="airway">支气管树</button>
+          </div>
+        </div>
+
+        <div class="viewport-wrap" id="thoraxViewportWrap">
+          <canvas id="thorax3dCanvas" class="viewport-canvas"></canvas>
+          <canvas id="coronalCanvas" class="viewport-canvas hidden"></canvas>
+          <div class="viewport-overlay top-left">
+            <span class="badge badge-cyan" id="levelBadge3d">层面 #39 · 气管隆突 (T4-T5)</span>
+          </div>
+          <div class="viewport-overlay bottom-left hint-text" id="thoraxHint">
+            拖拽旋转 3D 胸廓 · 滚轮缩放 · 青色平面实时对应当前 CT 切面
+          </div>
+        </div>
+      </section>
+
+      <!-- Pane 2: CT Axial View -->
+      <section class="pane pane-ct active-mobile" data-panel="ct">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>CT 横切面视图</h2>
+            <div class="segmented-control" id="windowModeGroup">
+              <button class="seg-btn active" data-win="lung">肺窗</button>
+              <button class="seg-btn" data-win="mediastinal">纵隔窗</button>
+            </div>
+          </div>
+          <div class="pane-tools">
+            <label class="toggle-chip" title="叠加 IASLC 1-14 纵隔及肺门淋巴结分区">
+              <input type="checkbox" id="toggleIaslc" />
+              <span>IASLC 淋巴结</span>
+            </label>
+            <label class="toggle-chip" title="显示肺段与血管彩色分区">
+              <input type="checkbox" id="toggleOverlay" checked />
+              <span>分区着色</span>
+            </label>
+            <label class="toggle-chip" title="显示常用结构标注文字">
+              <input type="checkbox" id="toggleLabels" checked />
+              <span>文字标注</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="viewport-wrap ct-viewport-wrap" id="ctViewportWrap">
+          <canvas id="ctAxialCanvas" class="viewport-canvas"></canvas>
+          <span class="orient-marker orient-top">A (前)</span>
+          <span class="orient-marker orient-bottom">P (后)</span>
+          <span class="orient-marker orient-left">R (右)</span>
+          <span class="orient-marker orient-right">L (左)</span>
+
+          <div class="viewport-overlay top-left">
+            <span class="badge" id="ctSliceBadge">Slice 39 / 100 · Z = 95 mm</span>
+            <span class="badge badge-muted" id="ctWindowBadge">W:1500 L:-600</span>
+            <span class="badge badge-emerald hidden" id="ctDataSourceBadge">真实 CT</span>
+          </div>
+
+          <div id="ctHoverTooltip" class="ct-tooltip hidden"></div>
+        </div>
+
+        <div class="slice-controls">
+          <div class="slice-slider-row">
+            <button id="btnSlicePrev" class="icon-btn" aria-label="上一层">▲</button>
+            <input id="sliceSlider" type="range" min="0" max="99" value="38" />
+            <button id="btnSliceNext" class="icon-btn" aria-label="下一层">▼</button>
+          </div>
+          <div class="landmark-bar" id="landmarkBar">
+            <button class="landmark-btn" data-slice="12">胸廓入口</button>
+            <button class="landmark-btn" data-slice="24">主动脉弓</button>
+            <button class="landmark-btn active" data-slice="38">气管隆突</button>
+            <button class="landmark-btn" data-slice="48">肺动脉分叉</button>
+            <button class="landmark-btn" data-slice="64">左心房/下肺段</button>
+            <button class="landmark-btn" data-slice="82">基底段/心尖</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pane 3: Bronchoscopy & V2 Virtual Fly-Through + Inspector -->
+      <section class="pane pane-bronch" data-panel="bronch">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>支气管镜视图</h2>
+            <div class="segmented-control" id="bronchModeGroup">
+              <button class="seg-btn active" data-bmode="orifice">开口对照</button>
+              <button class="seg-btn" data-bmode="real">临床实拍</button>
+              <button class="seg-btn" data-bmode="virtual">V2 虚拟漫游</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bronch-body">
+          <!-- Mode A: Orifice Station Navigation -->
+          <div id="orificePanel" class="bronch-subpanel">
+            <div class="bronch-nav">
+              <div id="bronchBreadcrumbs" class="breadcrumbs"></div>
+              <div id="bronchQuickStations" class="station-pills"></div>
+            </div>
+            <div class="bronch-scope-wrap" id="orificeScopeWrap">
+              <canvas id="bronchCanvas" class="bronch-canvas"></canvas>
+              <div class="scope-caption" id="bronchStationTip"></div>
+            </div>
+
+            <!-- Real Clinical Bronchoscopy Video/Frame Gallery (CC BY-SA 3.0) -->
+            <div class="bronch-scope-wrap hidden" id="realBronchWrap">
+              <div class="real-bronch-frame">
+                <video id="realBronchVideo" class="real-bronch-video" src="./datasets/bronchoscopy/right_bronchial_tree.webm" muted playsinline preload="metadata"></video>
+              </div>
+              <div class="vb-controls">
+                <button class="chip-btn" id="btnRealPrev2s">-2s</button>
+                <button class="chip-btn chip-accent" id="btnRealPlayToggle">▶ 播放实拍</button>
+                <button class="chip-btn" id="btnRealNext2s">+2s</button>
+                <span class="badge badge-muted" id="realBronchTime">00:12</span>
+              </div>
+              <div class="scope-caption" id="realBronchCaption"></div>
+              <div class="hint-text" style="text-align:center;">公开临床实拍来源：Wikimedia Commons · Right Bronchial Tree (CC BY-SA 3.0)</div>
+            </div>
+          </div>
+
+          <!-- Mode B: V2 3D Intraluminal Virtual Bronchoscopy -->
+          <div id="virtualPanel" class="bronch-subpanel hidden">
+            <div class="bronch-scope-wrap">
+              <canvas id="virtualBronchCanvas" class="bronch-canvas"></canvas>
+              <div class="scope-caption" id="vbStatus">当前位置：气管 (55%)</div>
+              <div class="vb-controls">
+                <button class="chip-btn" id="btnVbBack">▼ 后退</button>
+                <button class="chip-btn chip-accent" id="btnVbForward">▲ 前进</button>
+                <button class="chip-btn" id="btnVbRotL">↺ 左旋</button>
+                <button class="chip-btn" id="btnVbRotR">↻ 右旋</button>
+              </div>
+              <div id="vbBranchBtns" class="vb-branches"></div>
+              <div class="vb-autopilot">
+                <span class="hint-text">一键自动漫游：</span>
+                <button class="chip-btn" data-fly="r_s1">→ RB1</button>
+                <button class="chip-btn" data-fly="r_s6">→ RB6</button>
+                <button class="chip-btn" data-fly="r_s10">→ RB10</button>
+                <button class="chip-btn" data-fly="l_s1_2">→ LB1+2</button>
+                <button class="chip-btn" data-fly="l_s6">→ LB6</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Structure / IASLC Inspector Card -->
+          <div class="inspector-card" id="inspectorCard">
+            <div class="inspector-header">
+              <div>
+                <span class="cat-badge" id="inspCategory">解剖查询</span>
+                <h3 id="inspTitle">点击 CT 横切面或气管镜开口查看详情</h3>
+                <div class="insp-en" id="inspSubtitle">支持大血管、心腔纵隔、气道、18 肺段及 IASLC 1–14 组淋巴结</div>
+              </div>
+              <button id="btnJumpBestSlice" class="btn btn-sm btn-primary hidden">跳转最佳层面</button>
+            </div>
+            <p class="insp-note" id="inspNote"></p>
+            <div class="insp-meta" id="inspMeta"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Slide-over Anatomy & IASLC Catalog Drawer -->
+    <aside id="catalogDrawer" class="drawer hidden" aria-hidden="true">
+      <div class="drawer-backdrop" id="catalogBackdrop"></div>
+      <div class="drawer-panel">
+        <div class="drawer-header">
+          <h3>胸部 CT 解剖与淋巴结目录</h3>
+          <button id="btnCloseCatalog" class="icon-btn" aria-label="关闭">✕</button>
+        </div>
+        <div class="drawer-tabs" id="catalogTabs">
+          <button class="seg-btn active" data-cat="all">全部</button>
+          <button class="seg-btn" data-cat="segment">18 肺段</button>
+          <button class="seg-btn" data-cat="iaslc">IASLC 1-14</button>
+          <button class="seg-btn" data-cat="vessel">大血管</button>
+          <button class="seg-btn" data-cat="airway">支气管</button>
+          <button class="seg-btn" data-cat="organ">心纵隔</button>
+        </div>
+        <div id="catalogList" class="catalog-list"></div>
+      </div>
+    </aside>
+
+    <!-- Real Anonymized CT Dataset Modal -->
+    <div id="realCtModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" id="realCtBackdrop"></div>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>接入公开匿名真实胸部 CT 数据</h3>
+          <button id="btnCloseRealCt" class="icon-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="realCtStatusBox" class="status-box">
+            当前数据源：<strong>内置参数化标准胸部 CT 引擎</strong>（100 层，全结构 Labelmap）
+          </div>
+          <div class="realct-actions">
+            <label class="btn btn-primary file-btn">
+              选择本地 CT 数据包文件夹 (离线读取)
+              <input type="file" id="realCtFolderInput" webkitdirectory directory multiple hidden />
+            </label>
+            <button id="btnUseBuiltInCt" class="btn btn-secondary hidden">切换回内置标准图谱</button>
+          </div>
+          <p class="hint-text">所有文件仅在浏览器本地读取，不上传任何服务器。支持从以下公开匿名库转换：</p>
+          <ul>
+            <li><strong>TotalSegmentator Dataset (Zenodo)</strong>：开源匿名 CT + 104 器官/血管/肺叶金标准分割。</li>
+            <li><strong>LIDC-IDRI (TCIA)</strong> / <strong>MSD Task06_Lung</strong>：公开匿名标准胸部 CT。</li>
+          </ul>
+          <pre class="code-snippet">python3 scripts/prepare_real_ct.py \
+  --input anonymous_chest_ct.nii.gz \
+  --out datasets/real-chest-ct \
+  --run-totalseg</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
