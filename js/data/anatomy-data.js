@@ -348,7 +348,7 @@ export const ANATOMY_STRUCTURES = [
     zRange: [52, 74],
     typicalZ: 62,
     bronchStation: 'rml',
-    clinicalNote: '位于右水平裂下方、右斜裂前方之外侧部。镜下进入右中叶开口（11–12点方向）后，RB4 位于外侧（约 9 点位）。'
+    clinicalNote: '位于右水平裂下方、右斜裂前方之外侧部。头侧进镜进入右中叶开口后，RB4 位于外侧（屏幕右/约 3 点位）。'
   },
   {
     id: 'r_s5',
@@ -362,7 +362,7 @@ export const ANATOMY_STRUCTURES = [
     zRange: [56, 82],
     typicalZ: 68,
     bronchStation: 'rml',
-    clinicalNote: '紧贴右心房外侧缘（病变时出现“右心缘轮廓征”）。镜下进入右中叶支气管后，RB5 位于内侧（约 3 点位）。'
+    clinicalNote: '紧贴右心房外侧缘（病变时出现“右心缘轮廓征”）。头侧进镜进入右中叶支气管后，RB5 位于内侧（屏幕左/约 9 点位）。'
   },
 
   // ==================== 右肺下叶 (RLL: S6, S7, S8, S9, S10) ====================
@@ -392,7 +392,7 @@ export const ANATOMY_STRUCTURES = [
     zRange: [68, 92],
     typicalZ: 80,
     bronchStation: 'rll_basal',
-    clinicalNote: '紧贴下腔静脉及右心房后内侧，是右下叶最小基底段。镜下在右下叶基底干最先向内侧（约 3 点位）分出。'
+    clinicalNote: '紧贴下腔静脉及右心房后内侧，是右下叶最小基底段。头侧进镜在右下叶基底干最先向内侧（屏幕左/约 9 点位）分出。'
   },
   {
     id: 'r_s8',
@@ -420,7 +420,7 @@ export const ANATOMY_STRUCTURES = [
     zRange: [70, 95],
     typicalZ: 84,
     bronchStation: 'rll_basal',
-    clinicalNote: '夹于前基底段 (S8) 与后基底段 (S10) 之间，紧贴外侧胸壁。镜下位于基底干外侧（约 9 点位）。'
+    clinicalNote: '夹于前基底段 (S8) 与后基底段 (S10) 之间，紧贴外侧胸壁。头侧进镜位于基底干外侧（屏幕右/约 3 点位）。'
   },
   {
     id: 'r_s10',
@@ -536,7 +536,7 @@ export const ANATOMY_STRUCTURES = [
     zRange: [70, 95],
     typicalZ: 84,
     bronchStation: 'lll',
-    clinicalNote: '位于左下叶基底外侧、前内基底段与后基底段之间。镜下位于左基底干外侧（约 3 点位）。'
+    clinicalNote: '位于左下叶基底外侧、前内基底段与后基底段之间。头侧进镜位于左基底干外侧（屏幕左/约 9 点位）。'
   },
   {
     id: 'l_s10',

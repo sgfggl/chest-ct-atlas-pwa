@@ -356,8 +356,8 @@ export class VirtualBronchView {
       kids.forEach((kidId, idx) => {
         const kbr = BRANCH_MAP[kidId];
         const kst = STRUCTURE_BY_ID[kidId];
-        // 计算子分支相对当前轴向的左右/前后偏角
-        const kdx = kbr.to[0] - kbr.from[0] - parentDx * 0.4;
+        // 计算子分支相对当前轴向的左右/前后偏角（头侧看向足侧：患者右侧 x<0 对应屏幕右侧 +dx，故取 -kdx！）
+        const kdx = -(kbr.to[0] - kbr.from[0] - parentDx * 0.4);
         const kdy = kbr.to[1] - kbr.from[1] - parentDy * 0.4;
         const ang = Math.atan2(kdy, kdx) + this.roll;
         const dist = kids.length === 2 ? spread : spread * (0.72 + (idx % 2) * 0.28);

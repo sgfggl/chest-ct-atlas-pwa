@@ -1,4 +1,6 @@
-// 支气管镜肺段开口对照数据（标准仰卧位镜检视角：12点=前壁，6点=后壁，9点=右侧，3点=左侧）
+// 支气管镜肺段开口对照数据
+// 标准仰卧位·术者站患者头侧面向足侧进镜视角：12点=前壁(软骨环)，6点=后壁(膜部)，3点(屏幕右)=患者右侧，9点(屏幕左)=患者左侧
+// 注意：与 CT（足侧看向头侧，屏幕左=右、屏幕右=左）左右互为镜像！
 
 export const BRONCHOSCOPY_STATIONS = {
   carina: {
@@ -11,32 +13,32 @@ export const BRONCHOSCOPY_STATIONS = {
     videoTime: 6.0,
     videoNote: '实拍参考：气管远端向主隆突与右主支气管推进 (00:06)',
     structureId: 'carina',
-    compass: { top: '前 (12点·软骨环)', bottom: '后 (6点·膜部)', left: '右 (9点)', right: '左 (3点)' },
-    tip: '主隆突呈锐利的前后嵴（12点→6点）；左侧视野(9点方向)为粗短的右主支气管，右侧视野(3点方向)为细长的左主支气管。',
+    compass: { top: '前 (12点·软骨环)', bottom: '后 (6点·膜部)', left: '左 (9点)', right: '右 (3点)' },
+    tip: '头侧往足侧进镜视角（与CT左右相反）：主隆突呈前后嵴(12→6点)，屏幕右侧(3点)为粗短的右主支气管 RMB，屏幕左侧(9点)为细长的左主支气管 LMB。',
     orifices: [
-      {
-        id: 'o_rmb',
-        label: '右主支气管',
-        code: 'RMB',
-        cx: 0.34,
-        cy: 0.52,
-        rx: 0.16,
-        ry: 0.19,
-        rot: -0.1,
-        structureId: 'rmb',
-        targetStation: 'rmb'
-      },
       {
         id: 'o_lmb',
         label: '左主支气管',
         code: 'LMB',
-        cx: 0.67,
+        cx: 0.33,
         cy: 0.52,
         rx: 0.145,
         ry: 0.18,
-        rot: 0.12,
+        rot: -0.12,
         structureId: 'lmb',
         targetStation: 'lmb_div'
+      },
+      {
+        id: 'o_rmb',
+        label: '右主支气管',
+        code: 'RMB',
+        cx: 0.66,
+        cy: 0.52,
+        rx: 0.16,
+        ry: 0.19,
+        rot: 0.1,
+        structureId: 'rmb',
+        targetStation: 'rmb'
       }
     ]
   },
@@ -51,32 +53,32 @@ export const BRONCHOSCOPY_STATIONS = {
     videoTime: 8.0,
     videoNote: '实拍定位：右主支气管远端与右上叶支气管开口 (00:08)',
     structureId: 'rmb',
-    compass: { top: '前', bottom: '后', left: '外(右)', right: '内(左)' },
-    tip: '进入右主支气管仅 1.5–2 cm，外侧壁（约 9–10 点位）即见右上叶开口，正前方延续为右中间段支气管。',
+    compass: { top: '前 (12点)', bottom: '后 (6点)', left: '内 (9点)', right: '外/右 (3点)' },
+    tip: '进入右主支气管仅 1.5–2 cm，外侧壁（屏幕右侧 2–3 点位）即见右上叶开口，内侧直行延续为右中间段支气管。',
     orifices: [
-      {
-        id: 'o_rul',
-        label: '右上叶开口',
-        code: 'RUL',
-        cx: 0.28,
-        cy: 0.48,
-        rx: 0.12,
-        ry: 0.14,
-        rot: -0.2,
-        structureId: 'r_s1',
-        targetStation: 'rul'
-      },
       {
         id: 'o_bi',
         label: '中间段支气管',
         code: 'BI',
-        cx: 0.63,
+        cx: 0.37,
         cy: 0.53,
         rx: 0.18,
-        ry: 0.2,
-        rot: 0.05,
+        ry: 0.20,
+        rot: -0.05,
         structureId: 'bi',
         targetStation: 'bi'
+      },
+      {
+        id: 'o_rul',
+        label: '右上叶开口',
+        code: 'RUL',
+        cx: 0.72,
+        cy: 0.48,
+        rx: 0.12,
+        ry: 0.14,
+        rot: 0.2,
+        structureId: 'r_s1',
+        targetStation: 'rul'
       }
     ]
   },
@@ -91,8 +93,8 @@ export const BRONCHOSCOPY_STATIONS = {
     videoTime: 12.0,
     videoNote: '实拍定位：右肺上叶支气管开口及段支气管分叉 (00:12)',
     structureId: 'r_s1',
-    compass: { top: '上(尖)', bottom: '下', left: '前', right: '后' },
-    tip: '经典“品”字形三叉开口：顶部为尖段 RB1，前下方为前段 RB3，后下方为后段 RB2。点击任意开口可同步定位 CT 肺段。',
+    compass: { top: '上(尖)', bottom: '下', left: '后', right: '前' },
+    tip: '向右外侧转入右上叶呈经典“品”字形三叉：上方为尖段 RB1，前下方为前段 RB3，后下方为后段 RB2。',
     orifices: [
       {
         id: 'o_rb1',
@@ -106,26 +108,26 @@ export const BRONCHOSCOPY_STATIONS = {
         structureId: 'r_s1'
       },
       {
-        id: 'o_rb3',
-        label: '前段',
-        code: 'RB3 (S3)',
+        id: 'o_rb2',
+        label: '后段',
+        code: 'RB2 (S2)',
         cx: 0.34,
         cy: 0.62,
         rx: 0.13,
         ry: 0.12,
         rot: -0.3,
-        structureId: 'r_s3'
+        structureId: 'r_s2'
       },
       {
-        id: 'o_rb2',
-        label: '后段',
-        code: 'RB2 (S2)',
+        id: 'o_rb3',
+        label: '前段',
+        code: 'RB3 (S3)',
         cx: 0.66,
         cy: 0.62,
         rx: 0.13,
         ry: 0.12,
         rot: 0.3,
-        structureId: 'r_s2'
+        structureId: 'r_s3'
       }
     ]
   },
@@ -140,18 +142,18 @@ export const BRONCHOSCOPY_STATIONS = {
     videoTime: 58.5,
     videoNote: '实拍定位：右中间段支气管末端与中叶/下叶分叉嵴 (00:58)',
     structureId: 'bi',
-    compass: { top: '前 (12点)', bottom: '后 (6点)', left: '外(右)', right: '内(左)' },
-    tip: '中间段末端“三岔口”：前上方 (11–12点) 为右中叶开口，正后壁 (6点) 为右下叶背段 RB6，中央下方通向右下叶基底干。',
+    compass: { top: '前 (12点)', bottom: '后 (6点)', left: '内 (9点)', right: '外/右 (3点)' },
+    tip: '中间段末端“三岔口”：正前方 (12点) 为右中叶开口，正后壁 (6点) 为右下叶背段 RB6，中央下方通向右下叶基底干。',
     orifices: [
       {
         id: 'o_rml',
         label: '右中叶开口',
         code: 'RML',
-        cx: 0.46,
+        cx: 0.53,
         cy: 0.28,
         rx: 0.15,
         ry: 0.10,
-        rot: -0.1,
+        rot: 0.08,
         structureId: 'r_s4',
         targetStation: 'rml'
       },
@@ -191,30 +193,30 @@ export const BRONCHOSCOPY_STATIONS = {
     videoTime: 87.0,
     videoNote: '实拍定位：右肺中叶支气管 RB4/RB5 清晰双叉与黏膜微血管 (01:27)',
     structureId: 'r_s4',
-    compass: { top: '前', bottom: '后', left: '外侧', right: '内侧' },
-    tip: '右中叶支气管分为左右并列的两个段支气管：外侧为 RB4 (S4)，内侧靠近心缘为 RB5 (S5)。',
+    compass: { top: '前 (12点)', bottom: '后 (6点)', left: '内侧 (9点)', right: '外侧 (3点)' },
+    tip: '进入右中叶支气管后分为左右并列的两个段支气管：内侧（屏幕左/9点）为 RB5 (S5)，外侧（屏幕右/3点）为 RB4 (S4)。',
     orifices: [
       {
-        id: 'o_rb4',
-        label: '外侧段',
-        code: 'RB4 (S4)',
+        id: 'o_rb5',
+        label: '内侧段',
+        code: 'RB5 (S5)',
         cx: 0.34,
         cy: 0.50,
         rx: 0.14,
         ry: 0.15,
         rot: -0.1,
-        structureId: 'r_s4'
+        structureId: 'r_s5'
       },
       {
-        id: 'o_rb5',
-        label: '内侧段',
-        code: 'RB5 (S5)',
+        id: 'o_rb4',
+        label: '外侧段',
+        code: 'RB4 (S4)',
         cx: 0.66,
         cy: 0.50,
         rx: 0.14,
         ry: 0.15,
         rot: 0.1,
-        structureId: 'r_s5'
+        structureId: 'r_s4'
       }
     ]
   },
@@ -229,14 +231,14 @@ export const BRONCHOSCOPY_STATIONS = {
     videoTime: 91.0,
     videoNote: '实拍定位：右肺下叶基底段支气管开口群 (01:31)',
     structureId: 'r_s8',
-    compass: { top: '前 (12点)', bottom: '后 (6点)', left: '外 (9点)', right: '内 (3点)' },
-    tip: '右下叶基底段按“内-前-外-后”顺时针/方位分布：内侧 RB7，前侧 RB8，外侧 RB9，后侧最大为 RB10。',
+    compass: { top: '前 (12点)', bottom: '后 (6点)', left: '内 (9点)', right: '外 (3点)' },
+    tip: '右下叶基底段（头侧进镜视角）：内侧 (9点) 为 RB7，前侧 (12点) 为 RB8，外侧 (3点) 为 RB9，后侧 (6点) 为 RB10。',
     orifices: [
       {
         id: 'o_rb8',
         label: '前基底段',
         code: 'RB8 (S8)',
-        cx: 0.45,
+        cx: 0.54,
         cy: 0.30,
         rx: 0.115,
         ry: 0.105,
@@ -247,29 +249,29 @@ export const BRONCHOSCOPY_STATIONS = {
         id: 'o_rb7',
         label: '内基底段',
         code: 'RB7 (S7)',
-        cx: 0.72,
+        cx: 0.28,
         cy: 0.48,
         rx: 0.105,
         ry: 0.115,
-        rot: 0.15,
+        rot: -0.15,
         structureId: 'r_s7'
       },
       {
         id: 'o_rb9',
         label: '外基底段',
         code: 'RB9 (S9)',
-        cx: 0.29,
+        cx: 0.71,
         cy: 0.53,
         rx: 0.115,
         ry: 0.115,
-        rot: -0.15,
+        rot: 0.15,
         structureId: 'r_s9'
       },
       {
         id: 'o_rb10',
         label: '后基底段',
         code: 'RB10 (S10)',
-        cx: 0.52,
+        cx: 0.48,
         cy: 0.72,
         rx: 0.135,
         ry: 0.115,
@@ -287,20 +289,20 @@ export const BRONCHOSCOPY_STATIONS = {
     parentId: 'carina',
     zLevel: 48,
     videoTime: 72.0,
-    videoNote: '实拍参考（右侧二级隆突镜像对照 · CC BY-SA 3.0 开源右支气管树实拍）',
+    videoNote: '实拍参考（二级隆突分叉对照 · CC BY-SA 3.0 开源右支气管树实拍）',
     structureId: 'lmb',
-    compass: { top: '前', bottom: '后', left: '内(右)', right: '外(左)' },
-    tip: '左主支气管长约 4–5 cm，末端呈二级隆突：前外上方通向左上叶，后内下方通向左下叶。',
+    compass: { top: '前 (12点)', bottom: '后 (6点)', left: '外/左 (9点)', right: '内 (3点)' },
+    tip: '左主支气管长约 4–5 cm，末端呈左二级隆突：前外上方（屏幕左上方 10–11 点）通向左上叶，后内下方（屏幕右下方 4–5 点）通向左下叶。',
     orifices: [
       {
         id: 'o_lul',
         label: '左上叶开口',
         code: 'LUL',
-        cx: 0.64,
+        cx: 0.36,
         cy: 0.39,
         rx: 0.15,
         ry: 0.145,
-        rot: 0.2,
+        rot: -0.2,
         structureId: 'l_s1_2',
         targetStation: 'lul'
       },
@@ -308,11 +310,11 @@ export const BRONCHOSCOPY_STATIONS = {
         id: 'o_lll',
         label: '左下叶开口',
         code: 'LLL',
-        cx: 0.42,
+        cx: 0.58,
         cy: 0.64,
         rx: 0.16,
         ry: 0.155,
-        rot: -0.15,
+        rot: 0.15,
         structureId: 'l_s6',
         targetStation: 'lll'
       }
@@ -327,53 +329,53 @@ export const BRONCHOSCOPY_STATIONS = {
     parentId: 'lmb_div',
     zLevel: 40,
     videoTime: 25.0,
-    videoNote: '实拍参考（叶支气管双叉对照 · 可点击播放完整右支气管树镜检视频）',
+    videoNote: '实拍参考（叶支气管双叉对照 · 可点击播放完整临床实拍视频）',
     structureId: 'l_s1_2',
-    compass: { top: '上(固有支)', bottom: '下(舌叶支)', left: '前', right: '后' },
-    tip: '左上叶先分为固有上叶支（尖后段 LB1+2、前段 LB3）与下方的舌叶支（上舌段 LB4、下舌段 LB5）。',
+    compass: { top: '上(固有支)', bottom: '下(舌叶支)', left: '后', right: '前' },
+    tip: '左上叶先分为上方的固有上叶支（尖后段 LB1+2、前段 LB3）与下方的舌叶支（上舌段 LB4、下舌段 LB5）。',
     orifices: [
       {
         id: 'o_lb12',
         label: '尖后段',
         code: 'LB1+2',
-        cx: 0.62,
+        cx: 0.38,
         cy: 0.31,
         rx: 0.125,
         ry: 0.105,
-        rot: 0.2,
+        rot: -0.2,
         structureId: 'l_s1_2'
       },
       {
         id: 'o_lb3',
         label: '前段',
         code: 'LB3 (S3)',
-        cx: 0.36,
+        cx: 0.64,
         cy: 0.35,
         rx: 0.12,
         ry: 0.105,
-        rot: -0.2,
+        rot: 0.2,
         structureId: 'l_s3'
       },
       {
         id: 'o_lb4',
         label: '上舌段',
         code: 'LB4 (S4)',
-        cx: 0.45,
+        cx: 0.55,
         cy: 0.61,
         rx: 0.115,
         ry: 0.095,
-        rot: -0.1,
+        rot: 0.1,
         structureId: 'l_s4'
       },
       {
         id: 'o_lb5',
         label: '下舌段',
         code: 'LB5 (S5)',
-        cx: 0.56,
+        cx: 0.44,
         cy: 0.77,
         rx: 0.11,
         ry: 0.09,
-        rot: 0.1,
+        rot: -0.1,
         structureId: 'l_s5'
       }
     ]
@@ -389,51 +391,51 @@ export const BRONCHOSCOPY_STATIONS = {
     videoTime: 66.0,
     videoNote: '实拍参考（下叶支气管分叉对照 · CC BY-SA 3.0 开源临床实拍）',
     structureId: 'l_s6',
-    compass: { top: '前 (12点)', bottom: '后 (6点)', left: '内 (9点)', right: '外 (3点)' },
-    tip: '左下叶入口正后壁 (6点) 可见背段 LB6；下方基底干呈三叶草状分为前内基底段 LB7+8、外基底段 LB9 及后基底段 LB10。',
+    compass: { top: '前 (12点)', bottom: '后 (6点)', left: '外 (9点)', right: '内 (3点)' },
+    tip: '左下叶入口正后壁 (6点) 可见背段 LB6；下方基底干呈三叶草状：前内侧 (12–2点) 为 LB7+8，外侧 (9点) 为 LB9，后侧 (6点) 为 LB10。',
     orifices: [
       {
         id: 'o_lb78',
         label: '前内基底段',
         code: 'LB7+8',
-        cx: 0.42,
+        cx: 0.58,
         cy: 0.32,
         rx: 0.12,
         ry: 0.11,
-        rot: -0.1,
+        rot: 0.1,
         structureId: 'l_s7_8'
       },
       {
         id: 'o_lb9',
         label: '外基底段',
         code: 'LB9 (S9)',
-        cx: 0.68,
+        cx: 0.32,
         cy: 0.47,
         rx: 0.115,
         ry: 0.115,
-        rot: 0.2,
+        rot: -0.2,
         structureId: 'l_s9'
       },
       {
         id: 'o_lb10',
         label: '后基底段',
         code: 'LB10 (S10)',
-        cx: 0.56,
+        cx: 0.44,
         cy: 0.66,
         rx: 0.125,
         ry: 0.105,
-        rot: 0.1,
+        rot: -0.1,
         structureId: 'l_s10'
       },
       {
         id: 'o_lb6',
         label: '左下叶背段',
         code: 'LB6 (S6)',
-        cx: 0.35,
+        cx: 0.65,
         cy: 0.74,
         rx: 0.115,
         ry: 0.095,
-        rot: -0.2,
+        rot: 0.2,
         structureId: 'l_s6'
       }
     ]
