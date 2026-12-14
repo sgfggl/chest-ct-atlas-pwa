@@ -427,6 +427,14 @@ export function renderAxialSlice(z, windowMode, options = {}) {
   imgCanvas.height = size;
   const ctx = imgCanvas.getContext('2d');
 
+  // 纯透明彩色分区掩码图层（用于叠加在真实 CT 上，彻底避免合成胸壁灰影干扰）
+  const overlayCanvas = document.createElement('canvas');
+  overlayCanvas.width = size;
+  overlayCanvas.height = size;
+  const oCtx = overlayCanvas.getContext('2d');
+  const overlayImgData = oCtx.createImageData(size, size);
+  const oData = overlayImgData.data;
+
   // Labelmap 缓冲区：Uint8Array(size * size)，存 STRUCTURE index (0 = 背景/胸壁)
   const labelMap = new Uint8Array(size * size);
   const imgData = ctx.createImageData(size, size);
@@ -563,15 +571,30 @@ export function renderAxialSlice(z, windowMode, options = {}) {
           r = Math.round(gray * 0.38 + rgb[0] * 0.62);
           g = Math.round(gray * 0.38 + rgb[1] * 0.62);
           b = Math.round(gray * 0.38 + rgb[2] * 0.62);
+          oData[p4] = rgb[0];
+          oData[p4 + 1] = rgb[1];
+          oData[p4 + 2] = rgb[2];
+          oData[p4 + 3] = 135;
         } else if (labelIdx === hoveredIdx) {
           r = Math.round(gray * 0.55 + rgb[0] * 0.45);
           g = Math.round(gray * 0.55 + rgb[1] * 0.45);
           b = Math.round(gray * 0.55 + rgb[2] * 0.45);
+          oData[p4] = rgb[0];
+          oData[p4 + 1] = rgb[1];
+          oData[p4 + 2] = rgb[2];
+          oData[p4 + 3] = 105;
         } else if (showOverlay) {
           const alpha = inLung ? 0.24 : 0.22;
           r = Math.round(gray * (1 - alpha) + rgb[0] * alpha);
           g = Math.round(gray * (1 - alpha) + rgb[1] * alpha);
           b = Math.round(gray * (1 - alpha) + rgb[2] * alpha);
+          // 仅给肺段与显著结构着淡色，避免骨性胸壁产生多余遮挡
+          if (inLung || labelIdx <= 23) {
+            oData[p4] = rgb[0];
+            oData[p4 + 1] = rgb[1];
+            oData[p4 + 2] = rgb[2];
+            oData[p4 + 3] = inLung ? 64 : 52;
+          }
         }
       }
 
@@ -583,11 +606,12 @@ export function renderAxialSlice(z, windowMode, options = {}) {
   }
 
   ctx.putImageData(imgData, 0, 0);
+  oCtx.putImageData(overlayImgData, 0, 0);
 
   // 计算本层出现的所有结构的质心（用于标注文字显示）
   const centroids = computeSliceCentroids(labelMap, size);
 
-  return { canvas: imgCanvas, labelMap, size, centroids };
+  return { canvas: imgCanvas, overlayCanvas, labelMap, size, centroids };
 }
 
 function computeSliceCentroids(labelMap, size) {

@@ -267,13 +267,12 @@ export class CtAxialView {
     ctx.imageSmoothingEnabled = true;
     if (realImg) {
       ctx.drawImage(realImg, dx, dy, drawSize, drawSize);
-      // 在真实 CT 上叠加半透明肺段/选中高亮分区（保留真实 CT 纹理清晰度）
-      if (effectiveOverlay || (!this.state.blindMode && (this.state.selectedId || this.state.hoveredId))) {
-        ctx.save();
-        ctx.globalAlpha = effectiveOverlay ? 0.30 : 0.24;
-        ctx.globalCompositeOperation = 'screen';
-        ctx.drawImage(rendered.canvas, dx, dy, drawSize, drawSize);
-        ctx.restore();
+      // 仅叠加纯透明彩色分区层（无胸壁灰影），完整保留真实 CT 清晰度
+      if (
+        rendered.overlayCanvas &&
+        (effectiveOverlay || (!this.state.blindMode && (this.state.selectedId || this.state.hoveredId)))
+      ) {
+        ctx.drawImage(rendered.overlayCanvas, dx, dy, drawSize, drawSize);
       }
     } else {
       ctx.drawImage(rendered.canvas, dx, dy, drawSize, drawSize);
