@@ -17,8 +17,8 @@ export const ANATOMY_STRUCTURES = [
     nameEn: 'Aortic Arch',
     category: 'vessel',
     color: '#ef4444',
-    zRange: [18, 30],
-    typicalZ: 24,
+    zRange: [22, 30],
+    typicalZ: 26,
     bronchStation: 'carina',
     clinicalNote: '位于上纵隔，自右前向左后上方跨过左肺动脉和左主支气管，CT 主动脉弓层面呈典型腊肠状斜行高密度影。'
   },
@@ -29,8 +29,8 @@ export const ANATOMY_STRUCTURES = [
     nameEn: 'Ascending Aorta',
     category: 'vessel',
     color: '#f87171',
-    zRange: [30, 58],
-    typicalZ: 44,
+    zRange: [31, 48],
+    typicalZ: 36,
     bronchStation: 'carina',
     clinicalNote: '起自左心室主动脉瓣，位于肺动脉干右后方、上腔静脉左前方，横切面呈圆形，正常内径通常 < 35 mm。'
   },
@@ -65,8 +65,8 @@ export const ANATOMY_STRUCTURES = [
     nameEn: 'Main Pulmonary Artery',
     category: 'vessel',
     color: '#8b5cf6',
-    zRange: [38, 54],
-    typicalZ: 46,
+    zRange: [33, 45],
+    typicalZ: 36,
     bronchStation: 'carina',
     clinicalNote: '位于升主动脉左前方，向上后方分为左右肺动脉；正常直径应小于同层面升主动脉直径。'
   },
@@ -77,8 +77,8 @@ export const ANATOMY_STRUCTURES = [
     nameEn: 'Right Pulmonary Artery',
     category: 'vessel',
     color: '#7c3aed',
-    zRange: [40, 52],
-    typicalZ: 46,
+    zRange: [34, 42],
+    typicalZ: 36,
     bronchStation: 'bi',
     clinicalNote: '横行向右经升主动脉和上腔静脉后方、中间段支气管前方进入右肺门。'
   },
@@ -89,8 +89,8 @@ export const ANATOMY_STRUCTURES = [
     nameEn: 'Left Pulmonary Artery',
     category: 'vessel',
     color: '#6d28d9',
-    zRange: [36, 48],
-    typicalZ: 42,
+    zRange: [33, 41],
+    typicalZ: 36,
     bronchStation: 'lmb_div',
     clinicalNote: '位置较右肺动脉略高，跨过左主支气管上方进入左肺门，上方为主动脉肺动脉窗。'
   },
@@ -151,8 +151,8 @@ export const ANATOMY_STRUCTURES = [
     nameEn: 'Right Atrium',
     category: 'organ',
     color: '#38bdf8',
-    zRange: [54, 82],
-    typicalZ: 68,
+    zRange: [48, 66],
+    typicalZ: 58,
     bronchStation: 'rml',
     clinicalNote: '构成心脏右缘，上接上腔静脉，下接下腔静脉，毗邻右肺中叶内侧段 (S5)。'
   },
@@ -163,8 +163,8 @@ export const ANATOMY_STRUCTURES = [
     nameEn: 'Right Ventricle',
     category: 'organ',
     color: '#0ea5e9',
-    zRange: [56, 86],
-    typicalZ: 74,
+    zRange: [50, 68],
+    typicalZ: 58,
     bronchStation: 'rml',
     clinicalNote: '位于心脏最前方，紧贴胸骨后方，室壁较左心室薄，上方延续为肺动脉圆锥。'
   },
@@ -175,8 +175,8 @@ export const ANATOMY_STRUCTURES = [
     nameEn: 'Left Atrium',
     category: 'organ',
     color: '#a855f7',
-    zRange: [50, 72],
-    typicalZ: 60,
+    zRange: [42, 56],
+    typicalZ: 46,
     bronchStation: 'lmb_div',
     clinicalNote: '位于心脏最上方和最后方，紧邻食管和降主动脉前方，接受四支肺静脉回流。'
   },
@@ -187,8 +187,8 @@ export const ANATOMY_STRUCTURES = [
     nameEn: 'Left Ventricle',
     category: 'organ',
     color: '#ec4899',
-    zRange: [58, 88],
-    typicalZ: 76,
+    zRange: [50, 68],
+    typicalZ: 58,
     bronchStation: 'lul',
     clinicalNote: '位于心脏左后下方并构成心尖，心肌壁最厚，毗邻左肺上叶舌段 (S4/S5)。'
   },
@@ -249,8 +249,8 @@ export const ANATOMY_STRUCTURES = [
     nameEn: 'Main Carina',
     category: 'airway',
     color: '#f59e0b',
-    zRange: [36, 40],
-    typicalZ: 38,
+    zRange: [31, 33],
+    typicalZ: 32,
     bronchStation: 'carina',
     clinicalNote: '气管在 T4–T5 水平分叉为左右主支气管处，支气管镜下呈锐利前后走行的嵴状结构（12点向前，6点向后）。'
   },
@@ -559,20 +559,20 @@ export const STRUCTURE_BY_ID = Object.fromEntries(
 );
 
 export const SLICE_LANDMARKS = [
-  { z: 12, label: '胸廓入口 (T2)', short: '胸廓入口' },
-  { z: 24, label: '主动脉弓 (T3-T4)', short: '主动脉弓' },
-  { z: 38, label: '气管隆突 (T4-T5)', short: '气管隆突' },
-  { z: 48, label: '肺动脉分叉 (T5-T6)', short: '肺动脉分叉' },
-  { z: 64, label: '左心房/中舌叶 (T7)', short: '左心房/下肺段' },
-  { z: 82, label: '心室/下叶基底段 (T9)', short: '基底段/心尖' }
+  { z: 16, label: '胸廓入口 (T2)', short: '胸廓入口' },
+  { z: 26, label: '主动脉弓 (T3-T4)', short: '主动脉弓' },
+  { z: 32, label: '气管隆突 (T4-T5)', short: '气管隆突' },
+  { z: 36, label: '肺动脉分叉 (T5-T6)', short: '肺动脉分叉' },
+  { z: 46, label: '左心房/中舌叶 (T7)', short: '左心房/中舌叶' },
+  { z: 58, label: '心脏四腔/基底段 (T8-T9)', short: '心脏四腔/基底段' }
 ];
 
 export function getLevelDescription(z) {
-  if (z < 18) return '胸廓入口 / 上纵隔 (T1–T2)';
+  if (z < 21) return '胸廓入口 / 上纵隔 (T1–T2)';
   if (z < 31) return '主动脉弓层面 (T3–T4)';
-  if (z < 42) return '气管隆突层面 (T4–T5)';
-  if (z < 54) return '肺动脉分叉 / 肺门 (T5–T6)';
-  if (z < 68) return '左心房 / 肺静脉层面 (T6–T7)';
-  if (z < 86) return '心室 / 下叶基底段 (T8–T9)';
+  if (z < 35) return '气管隆突层面 (T4–T5)';
+  if (z < 43) return '肺动脉分叉 / 肺门 (T5–T6)';
+  if (z < 53) return '左心房 / 肺静脉层面 (T6–T7)';
+  if (z < 68) return '心脏四腔 / 下叶基底段 (T8–T9)';
   return '膈顶 / 后肋膈角 (T10–T11)';
 }

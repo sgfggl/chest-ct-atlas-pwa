@@ -232,11 +232,15 @@ export class CtAxialView {
     const effectiveOverlay = this.state.blindMode ? false : this.state.showOverlay;
     const effectiveLabels = this.state.blindMode ? false : this.state.showLabels;
 
+    const realLungMask64 =
+      this.state.useRealCt && this.realCtLoader ? this.realCtLoader.getRealLungMask(this.state.slice) : null;
+
     const rendered = renderAxialSlice(this.state.slice, this.state.windowMode, {
       size: 360,
       showOverlay: effectiveOverlay,
       selectedId: this.state.blindMode ? null : this.state.selectedId,
-      hoveredId: this.state.blindMode ? null : this.state.hoveredId
+      hoveredId: this.state.blindMode ? null : this.state.hoveredId,
+      realLungMask64
     });
     this.lastRender = rendered;
 
@@ -308,49 +312,9 @@ export class CtAxialView {
       });
     }
 
-    // 2. 结构标注文字
-    if (effectiveLabels) {
-      const scale = drawSize / rendered.size;
-      const placed = [];
-
-      const sorted = [...rendered.centroids].sort((a, b) => {
-        if (a.id === this.state.selectedId) return -1;
-        if (b.id === this.state.selectedId) return 1;
-        return b.area - a.area;
-      });
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      for (const c of sorted) {
-        const sx = dx + c.x * scale;
-        const sy = dy + c.y * scale;
-        const isSel = c.id === this.state.selectedId;
-
-        if (!isSel && placed.some((p) => Math.abs(p.x - sx) < 46 * dpr && Math.abs(p.y - sy) < 18 * dpr)) {
-          continue;
-        }
-        placed.push({ x: sx, y: sy });
-
-        const text = c.category === 'segment' ? c.code.split(' ')[0] : c.nameZh.replace(/ \(.*\)/, '');
-        ctx.font = `${isSel ? '700' : '600'} ${(isSel ? 12 : 10.5) * dpr}px -apple-system, sans-serif`;
-        const tw = ctx.measureText(text).width + 10 * dpr;
-        const th = 16 * dpr;
-
-        ctx.fillStyle = isSel ? 'rgba(245, 158, 11, 0.92)' : 'rgba(9, 14, 26, 0.72)';
-        ctx.beginPath();
-        ctx.roundRect(sx - tw / 2, sy - th / 2, tw, th, 4 * dpr);
-        ctx.fill();
-
-        if (isSel) {
-          ctx.strokeStyle = '#fef08a';
-          ctx.lineWidth = 1.2 * dpr;
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = isSel ? '#090e1a' : '#f1f5f9';
-        ctx.fillText(text, sx, sy + 0.5 * dpr);
-      }
+    // 2. 放射学图谱级「靶点 + 引出线 + 外缘防重叠标签」标注系统
+    if (effectiveLabels && rendered.centroids.length > 0) {
+      this._drawLeaderCallouts(ctx, rendered.centroids, dx, dy, drawSize, rendered.size, w, h, dpr);
     }
 
     // 3. V2 虚拟支气管镜镜尖实时十字定位光标
@@ -385,5 +349,108 @@ export class CtAxialView {
       ctx.fill();
       ctx.restore();
     }
+  }
+
+  // 绘制专业放射学「精确靶点 + 引出线 + 左右外缘防重叠标签」
+  _drawLeaderCallouts(ctx, centroids, dx, dy, drawSize, renderSize, canvasW, canvasH, dpr) {
+    const scale = drawSize / renderSize;
+    const midX = dx + drawSize * 0.5;
+
+    // 拆分为左右两列并按纵坐标自上而下排列
+    const leftItems = [];
+    const rightItems = [];
+
+    centroids.forEach((c) => {
+      const tx = dx + c.x * scale;
+      const ty = dy + c.y * scale;
+      const label =
+        c.category === 'segment'
+          ? `${c.code.split(' ')[0]} ${c.nameZh.replace(/.*叶/, '').replace(/ \(.*\)/, '')}`
+          : c.nameZh.replace(/ \(.*\)/, '');
+      const item = { ...c, tx, ty, label, isSel: c.id === this.state.selectedId };
+      if (tx < midX) leftItems.push(item);
+      else rightItems.push(item);
+    });
+
+    const layoutColumn = (items, side) => {
+      items.sort((a, b) => a.ty - b.ty);
+      const minGap = 21 * dpr;
+      const topLimit = Math.max(38 * dpr, dy + 10 * dpr);
+      const bottomLimit = Math.min(canvasH - 24 * dpr, dy + drawSize - 10 * dpr);
+
+      // 自上而下防重叠推挤
+      let prevY = topLimit - minGap;
+      items.forEach((it) => {
+        it.ly = Math.max(it.ty, prevY + minGap);
+        prevY = it.ly;
+      });
+      // 若底部超出，自下而上回调
+      if (items.length > 0 && items[items.length - 1].ly > bottomLimit) {
+        let nextY = bottomLimit + minGap;
+        for (let i = items.length - 1; i >= 0; i--) {
+          items[i].ly = Math.min(items[i].ly, nextY - minGap);
+          nextY = items[i].ly;
+        }
+      }
+
+      const margin = 8 * dpr;
+      items.forEach((it) => {
+        ctx.save();
+        ctx.font = `${it.isSel ? '700' : '600'} ${(it.isSel ? 11 : 10) * dpr}px -apple-system, sans-serif`;
+        const textW = ctx.measureText(it.label).width;
+        const padX = 6 * dpr;
+        const boxW = textW + padX * 2;
+        const boxH = 17 * dpr;
+
+        const boxX = side === 'left' ? Math.max(margin, dx - boxW + 34 * dpr) : Math.min(canvasW - boxW - margin, dx + drawSize - 34 * dpr);
+        const boxY = it.ly - boxH / 2;
+        const anchorX = side === 'left' ? boxX + boxW : boxX;
+        const elbowX = side === 'left' ? anchorX + 10 * dpr : anchorX - 10 * dpr;
+
+        // 1. 引出线（带深色描边提升在亮骨骼/肺野上的对比度）
+        ctx.beginPath();
+        ctx.moveTo(it.tx, it.ty);
+        ctx.lineTo(elbowX, it.ly);
+        ctx.lineTo(anchorX, it.ly);
+        ctx.strokeStyle = 'rgba(4, 7, 13, 0.78)';
+        ctx.lineWidth = 2.8 * dpr;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(it.tx, it.ty);
+        ctx.lineTo(elbowX, it.ly);
+        ctx.lineTo(anchorX, it.ly);
+        ctx.strokeStyle = it.isSel ? '#fbbf24' : 'rgba(103, 232, 249, 0.85)';
+        ctx.lineWidth = (it.isSel ? 1.7 : 1.15) * dpr;
+        ctx.stroke();
+
+        // 2. 精确解剖中心靶点圆点
+        ctx.beginPath();
+        ctx.arc(it.tx, it.ty, (it.isSel ? 4.2 : 3.0) * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = it.isSel ? '#fbbf24' : it.color || '#22d3ee';
+        ctx.fill();
+        ctx.strokeStyle = '#04070d';
+        ctx.lineWidth = 1.3 * dpr;
+        ctx.stroke();
+
+        // 3. 外缘文字标签盒
+        ctx.fillStyle = it.isSel ? 'rgba(245, 158, 11, 0.95)' : 'rgba(9, 14, 26, 0.84)';
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 4 * dpr);
+        ctx.fill();
+        ctx.strokeStyle = it.isSel ? '#fef08a' : 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1 * dpr;
+        ctx.stroke();
+
+        ctx.fillStyle = it.isSel ? '#090e1a' : '#f1f5f9';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(it.label, boxX + boxW / 2, it.ly + 0.5 * dpr);
+        ctx.restore();
+      });
+    };
+
+    layoutColumn(leftItems, 'left');
+    layoutColumn(rightItems, 'right');
   }
 }

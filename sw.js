@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chest-ct-atlas-pwa-v2.3.3';
+const CACHE_NAME = 'chest-ct-atlas-pwa-v2.4.0';
 const CORE_ASSETS = [
   './',
   './index.html',

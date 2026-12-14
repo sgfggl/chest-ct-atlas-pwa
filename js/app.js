@@ -16,7 +16,7 @@ import { QuizManager } from './views/quiz-manager.js';
 const realCtLoader = new RealCtLoader();
 
 const state = {
-  slice: 38,
+  slice: 32,
   windowMode: 'lung',
   showOverlay: true,
   showLabels: true,
@@ -301,6 +301,14 @@ function handleStructureSelection(id, options = {}) {
   }
   if (options.jumpSlice) {
     state.slice = st.typicalZ;
+    // 跳转到血管/心脏器官自动切纵隔窗，跳转到肺段/气道自动切肺窗
+    const wantWin = st.category === 'vessel' || st.category === 'organ' ? 'mediastinal' : 'lung';
+    if (state.windowMode !== wantWin) {
+      state.windowMode = wantWin;
+      el.windowModeGroup.querySelectorAll('.seg-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.win === wantWin);
+      });
+    }
   }
   syncAllViews();
   renderCatalog();

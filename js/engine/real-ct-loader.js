@@ -7,6 +7,7 @@ export class RealCtLoader {
     this.manifest = null;
     this.imageCache = new Map(); // key: `${mode}_${idx}` -> HTMLImageElement
     this.labelCache = new Map(); // key: idx -> { data: Uint8Array, size: number }
+    this.lungMasksAll = null; // Uint8Array(100 * 64 * 64) 真实肺实质逐层掩码
     this.objectUrls = [];
     this.localFiles = null; // Map<filename, File>
   }
@@ -30,6 +31,7 @@ export class RealCtLoader {
     this.objectUrls = [];
     this.imageCache.clear();
     this.labelCache.clear();
+    this.lungMasksAll = null;
     this.localFiles = null;
     this.manifest = null;
     this.active = false;
@@ -48,6 +50,13 @@ export class RealCtLoader {
         baseUrl
       };
       this.active = true;
+      // 同步加载真实肺实质掩码 (lung_masks.bin)
+      try {
+        const mRes = await fetch(`${baseUrl}lung_masks.bin`);
+        if (mRes.ok) {
+          this.lungMasksAll = new Uint8Array(await mRes.arrayBuffer());
+        }
+      } catch {}
       return true;
     } catch {
       return false;
@@ -121,6 +130,15 @@ export class RealCtLoader {
     });
     this.imageCache.set(key, img);
     return img;
+  }
+
+  // 返回第 z0to99 层对应的 64x64 真实肺实质掩码（1=右肺, 2=左肺, 0=非肺）
+  getRealLungMask(z0to99) {
+    if (!this.lungMasksAll) return null;
+    const idx = Math.max(0, Math.min(99, Math.round(z0to99)));
+    const start = idx * 4096;
+    if (start + 4096 > this.lungMasksAll.length) return null;
+    return this.lungMasksAll.subarray(start, start + 4096);
   }
 
   async getSliceLabelMap(z0to99) {
