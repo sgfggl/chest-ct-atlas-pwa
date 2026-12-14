@@ -318,7 +318,7 @@ export const ANATOMY_STRUCTURES = [
     zRange: [22, 46],
     typicalZ: 34,
     bronchStation: 'rul',
-    clinicalNote: '位于右上叶后外侧，紧邻右斜裂上部前方；肺结核好发部位。右上叶三叉中 RB2 位于后下方（约 5–6 点位）。'
+    clinicalNote: '位于右上叶后外侧，紧邻右斜裂上部前方；肺结核好发部位。右上叶“品”字形三叉中按顺时针（尖-后-前）位于右下方（约 4–5 点位）。'
   },
   {
     id: 'r_s3',
@@ -332,7 +332,7 @@ export const ANATOMY_STRUCTURES = [
     zRange: [24, 50],
     typicalZ: 38,
     bronchStation: 'rul',
-    clinicalNote: '位于右上叶前部、右水平裂上方。右上叶三叉中 RB3 位于前下方（约 8–9 点位）。'
+    clinicalNote: '位于右上叶前部、右水平裂上方。右上叶“品”字形三叉中按顺时针（尖-后-前）位于左下方（约 7–8 点位）。'
   },
 
   // ==================== 右肺中叶 (RML: S4, S5) ====================
@@ -508,7 +508,7 @@ export const ANATOMY_STRUCTURES = [
     zRange: [44, 68],
     typicalZ: 56,
     bronchStation: 'lll',
-    clinicalNote: '位于左斜裂后方、左下叶最上部。镜下进入左下叶支气管后立即在 6 点位（正后壁）可见 LB6 开口。'
+    clinicalNote: '位于左斜裂后方、左下叶最上部。镜下进入左下叶入口后，立即在正后壁 6 点位可见 LB6 独立开口（与右侧 RB6 镜像对称）。'
   },
   {
     id: 'l_s7_8',
@@ -522,7 +522,7 @@ export const ANATOMY_STRUCTURES = [
     zRange: [68, 92],
     typicalZ: 80,
     bronchStation: 'lll',
-    clinicalNote: '因心脏偏向左侧，左侧内基底段与前基底段常共干合称为前内基底段 (S7+8)。镜下位于左基底干前内侧（11–1 点位）。'
+    clinicalNote: '因心脏偏向左侧，左侧内基底段与前基底段常共干合称为前内基底段 (S7+8)。头侧进镜位于左基底干前内侧（屏幕右上/1–2 点位）。'
   },
   {
     id: 'l_s9',
