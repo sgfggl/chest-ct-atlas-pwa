@@ -1,8 +1,8 @@
 {
-  "name": "公开匿名鼻咽喉/颌面高分辨 CBCT",
+  "name": "全组鼻窦与鼻咽喉高分辨 CT (额窦/筛窦/蝶窦/上颌窦/鼻咽/喉咽)",
   "source": "3D Slicer SampleData (Public Anonymized)",
   "sliceCount": 60,
-  "spacingMm": 2.5,
+  "spacingMm": 2.0,
   "width": 256,
   "height": 256,
   "slices": [
