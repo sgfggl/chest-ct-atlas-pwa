@@ -1,0 +1,310 @@
+{
+  "name": "公开匿名全腹部增强 CT (MSD CC-BY-SA)",
+  "source": "3D Slicer SampleData (Public Anonymized)",
+  "sliceCount": 60,
+  "spacingMm": 2.5,
+  "width": 256,
+  "height": 256,
+  "slices": [
+    {
+      "index": 0,
+      "lung": "win1/slice_000.png",
+      "med": "win2/slice_000.png"
+    },
+    {
+      "index": 1,
+      "lung": "win1/slice_001.png",
+      "med": "win2/slice_001.png"
+    },
+    {
+      "index": 2,
+      "lung": "win1/slice_002.png",
+      "med": "win2/slice_002.png"
+    },
+    {
+      "index": 3,
+      "lung": "win1/slice_003.png",
+      "med": "win2/slice_003.png"
+    },
+    {
+      "index": 4,
+      "lung": "win1/slice_004.png",
+      "med": "win2/slice_004.png"
+    },
+    {
+      "index": 5,
+      "lung": "win1/slice_005.png",
+      "med": "win2/slice_005.png"
+    },
+    {
+      "index": 6,
+      "lung": "win1/slice_006.png",
+      "med": "win2/slice_006.png"
+    },
+    {
+      "index": 7,
+      "lung": "win1/slice_007.png",
+      "med": "win2/slice_007.png"
+    },
+    {
+      "index": 8,
+      "lung": "win1/slice_008.png",
+      "med": "win2/slice_008.png"
+    },
+    {
+      "index": 9,
+      "lung": "win1/slice_009.png",
+      "med": "win2/slice_009.png"
+    },
+    {
+      "index": 10,
+      "lung": "win1/slice_010.png",
+      "med": "win2/slice_010.png"
+    },
+    {
+      "index": 11,
+      "lung": "win1/slice_011.png",
+      "med": "win2/slice_011.png"
+    },
+    {
+      "index": 12,
+      "lung": "win1/slice_012.png",
+      "med": "win2/slice_012.png"
+    },
+    {
+      "index": 13,
+      "lung": "win1/slice_013.png",
+      "med": "win2/slice_013.png"
+    },
+    {
+      "index": 14,
+      "lung": "win1/slice_014.png",
+      "med": "win2/slice_014.png"
+    },
+    {
+      "index": 15,
+      "lung": "win1/slice_015.png",
+      "med": "win2/slice_015.png"
+    },
+    {
+      "index": 16,
+      "lung": "win1/slice_016.png",
+      "med": "win2/slice_016.png"
+    },
+    {
+      "index": 17,
+      "lung": "win1/slice_017.png",
+      "med": "win2/slice_017.png"
+    },
+    {
+      "index": 18,
+      "lung": "win1/slice_018.png",
+      "med": "win2/slice_018.png"
+    },
+    {
+      "index": 19,
+      "lung": "win1/slice_019.png",
+      "med": "win2/slice_019.png"
+    },
+    {
+      "index": 20,
+      "lung": "win1/slice_020.png",
+      "med": "win2/slice_020.png"
+    },
+    {
+      "index": 21,
+      "lung": "win1/slice_021.png",
+      "med": "win2/slice_021.png"
+    },
+    {
+      "index": 22,
+      "lung": "win1/slice_022.png",
+      "med": "win2/slice_022.png"
+    },
+    {
+      "index": 23,
+      "lung": "win1/slice_023.png",
+      "med": "win2/slice_023.png"
+    },
+    {
+      "index": 24,
+      "lung": "win1/slice_024.png",
+      "med": "win2/slice_024.png"
+    },
+    {
+      "index": 25,
+      "lung": "win1/slice_025.png",
+      "med": "win2/slice_025.png"
+    },
+    {
+      "index": 26,
+      "lung": "win1/slice_026.png",
+      "med": "win2/slice_026.png"
+    },
+    {
+      "index": 27,
+      "lung": "win1/slice_027.png",
+      "med": "win2/slice_027.png"
+    },
+    {
+      "index": 28,
+      "lung": "win1/slice_028.png",
+      "med": "win2/slice_028.png"
+    },
+    {
+      "index": 29,
+      "lung": "win1/slice_029.png",
+      "med": "win2/slice_029.png"
+    },
+    {
+      "index": 30,
+      "lung": "win1/slice_030.png",
+      "med": "win2/slice_030.png"
+    },
+    {
+      "index": 31,
+      "lung": "win1/slice_031.png",
+      "med": "win2/slice_031.png"
+    },
+    {
+      "index": 32,
+      "lung": "win1/slice_032.png",
+      "med": "win2/slice_032.png"
+    },
+    {
+      "index": 33,
+      "lung": "win1/slice_033.png",
+      "med": "win2/slice_033.png"
+    },
+    {
+      "index": 34,
+      "lung": "win1/slice_034.png",
+      "med": "win2/slice_034.png"
+    },
+    {
+      "index": 35,
+      "lung": "win1/slice_035.png",
+      "med": "win2/slice_035.png"
+    },
+    {
+      "index": 36,
+      "lung": "win1/slice_036.png",
+      "med": "win2/slice_036.png"
+    },
+    {
+      "index": 37,
+      "lung": "win1/slice_037.png",
+      "med": "win2/slice_037.png"
+    },
+    {
+      "index": 38,
+      "lung": "win1/slice_038.png",
+      "med": "win2/slice_038.png"
+    },
+    {
+      "index": 39,
+      "lung": "win1/slice_039.png",
+      "med": "win2/slice_039.png"
+    },
+    {
+      "index": 40,
+      "lung": "win1/slice_040.png",
+      "med": "win2/slice_040.png"
+    },
+    {
+      "index": 41,
+      "lung": "win1/slice_041.png",
+      "med": "win2/slice_041.png"
+    },
+    {
+      "index": 42,
+      "lung": "win1/slice_042.png",
+      "med": "win2/slice_042.png"
+    },
+    {
+      "index": 43,
+      "lung": "win1/slice_043.png",
+      "med": "win2/slice_043.png"
+    },
+    {
+      "index": 44,
+      "lung": "win1/slice_044.png",
+      "med": "win2/slice_044.png"
+    },
+    {
+      "index": 45,
+      "lung": "win1/slice_045.png",
+      "med": "win2/slice_045.png"
+    },
+    {
+      "index": 46,
+      "lung": "win1/slice_046.png",
+      "med": "win2/slice_046.png"
+    },
+    {
+      "index": 47,
+      "lung": "win1/slice_047.png",
+      "med": "win2/slice_047.png"
+    },
+    {
+      "index": 48,
+      "lung": "win1/slice_048.png",
+      "med": "win2/slice_048.png"
+    },
+    {
+      "index": 49,
+      "lung": "win1/slice_049.png",
+      "med": "win2/slice_049.png"
+    },
+    {
+      "index": 50,
+      "lung": "win1/slice_050.png",
+      "med": "win2/slice_050.png"
+    },
+    {
+      "index": 51,
+      "lung": "win1/slice_051.png",
+      "med": "win2/slice_051.png"
+    },
+    {
+      "index": 52,
+      "lung": "win1/slice_052.png",
+      "med": "win2/slice_052.png"
+    },
+    {
+      "index": 53,
+      "lung": "win1/slice_053.png",
+      "med": "win2/slice_053.png"
+    },
+    {
+      "index": 54,
+      "lung": "win1/slice_054.png",
+      "med": "win2/slice_054.png"
+    },
+    {
+      "index": 55,
+      "lung": "win1/slice_055.png",
+      "med": "win2/slice_055.png"
+    },
+    {
+      "index": 56,
+      "lung": "win1/slice_056.png",
+      "med": "win2/slice_056.png"
+    },
+    {
+      "index": 57,
+      "lung": "win1/slice_057.png",
+      "med": "win2/slice_057.png"
+    },
+    {
+      "index": 58,
+      "lung": "win1/slice_058.png",
+      "med": "win2/slice_058.png"
+    },
+    {
+      "index": 59,
+      "lung": "win1/slice_059.png",
+      "med": "win2/slice_059.png"
+    }
+  ]
+}

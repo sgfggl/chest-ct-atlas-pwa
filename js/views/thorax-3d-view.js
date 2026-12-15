@@ -15,6 +15,7 @@ export class Thorax3DView {
     this.callbacks = callbacks;
 
     this.mode = '3d'; // '3d' | 'coronal' | 'minip' | 'sagittal'
+    this.regionId = 'chest';
     this.airwayOnly = false;
     this.yaw = 0;
     this.pitch = 0.08;
@@ -36,6 +37,7 @@ export class Thorax3DView {
       sagittalLung: null,
       turntable: new Array(16).fill(null)
     };
+    this.regionMprCache = {};
     this._loadRealLongitudinalAssets();
 
     this.projectedNodes = [];
@@ -68,6 +70,23 @@ export class Thorax3DView {
         this.realAssets.turntable[i] = img;
       });
     }
+  }
+
+  setRegion(regionId, datasetBase) {
+    this.regionId = regionId;
+    if (regionId !== 'chest' && datasetBase) {
+      if (!this.regionMprCache[regionId]) {
+        const rec = { coronal: null, sagittal: null };
+        this.regionMprCache[regionId] = rec;
+        this._loadImage(`${datasetBase}mpr/coronal.png`, (img) => (rec.coronal = img));
+        this._loadImage(`${datasetBase}mpr/sagittal.png`, (img) => (rec.sagittal = img));
+      }
+      if (this.mode === '3d' || this.mode === 'minip') {
+        this.setMode('coronal');
+        return;
+      }
+    }
+    this.render();
   }
 
   setMode(mode) {
@@ -499,12 +518,18 @@ export class Thorax3DView {
     ctx.fillStyle = '#04070d';
     ctx.fillRect(0, 0, w, h);
 
-    const img =
-      this.mode === 'minip'
-        ? this.realAssets.coronalMinip
-        : this.mode === 'sagittal'
-          ? this.realAssets.sagittalLung
-          : this.realAssets.coronalLung;
+    let img = null;
+    if (this.regionId !== 'chest') {
+      const rec = this.regionMprCache[this.regionId];
+      img = rec ? (this.mode === 'sagittal' ? rec.sagittal : rec.coronal) : null;
+    } else {
+      img =
+        this.mode === 'minip'
+          ? this.realAssets.coronalMinip
+          : this.mode === 'sagittal'
+            ? this.realAssets.sagittalLung
+            : this.realAssets.coronalLung;
+    }
 
     const size = Math.min(w, h) * 0.92;
     const dx = (w - size) / 2;

@@ -12,7 +12,9 @@ export class CtAxialView {
     this.callbacks = callbacks;
 
     this.state = {
-      slice: 38,
+      regionId: 'chest',
+      regionConfig: null,
+      slice: 32,
       windowMode: 'lung',
       showOverlay: true,
       showLabels: true,
@@ -74,11 +76,35 @@ export class CtAxialView {
     return null;
   }
 
+  _getActiveRegionStructures() {
+    const cfg = this.state.regionConfig;
+    if (!cfg) return [];
+    const z = this.state.slice;
+    const win = this.state.windowMode;
+    return cfg.structures.filter(
+      (s) => z >= s.zRange[0] && z <= s.zRange[1] && (s.win === 'both' || s.win === win)
+    );
+  }
+
   _lookupAtClientPoint(clientX, clientY) {
     const pt = this._clientToNormalized(clientX, clientY);
     if (!pt) return null;
 
-    // 优先检测 IASLC 淋巴结点击
+    // 非胸部区域：直接基于该部位校准后的结构列表命中检测
+    if (this.state.regionId !== 'chest' && this.state.regionConfig) {
+      const structs = this._getActiveRegionStructures();
+      for (let i = structs.length - 1; i >= 0; i--) {
+        const s = structs[i];
+        const dx = (pt.nx - s.x) / (s.rx * 1.15);
+        const dy = (pt.ny - s.y) / (s.ry * 1.15);
+        if (dx * dx + dy * dy <= 1.0) {
+          return { kind: 'structure', id: s.id, structure: s };
+        }
+      }
+      return null;
+    }
+
+    // 胸部区域优先检测 IASLC 淋巴结点击
     const ln = this._hitTestIaslc(pt.nx, pt.ny);
     if (ln) return { kind: 'iaslc', id: ln.id, node: ln };
 
@@ -209,7 +235,7 @@ export class CtAxialView {
         <div class="ct-tooltip-sub">IASLC ${n.station} · ${n.ebusAccessible ? 'EBUS-TBNA 可及' : 'EUS/外科评估'}</div>
       `;
     } else {
-      const st = STRUCTURE_BY_ID[hit.id];
+      const st = hit.structure || STRUCTURE_BY_ID[hit.id];
       if (!st) {
         this.tooltipEl.classList.add('hidden');
         return;
@@ -231,6 +257,69 @@ export class CtAxialView {
 
     const effectiveOverlay = this.state.blindMode ? false : this.state.showOverlay;
     const effectiveLabels = this.state.blindMode ? false : this.state.showLabels;
+
+    // ==================== 非胸部区域（头/颈/鼻咽喉/全腹）真实 CT 渲染路径 ====================
+    if (this.state.regionId !== 'chest' && this.state.regionConfig) {
+      let realImg = null;
+      if (this.realCtLoader && this.realCtLoader.isLoaded()) {
+        try {
+          realImg = await this.realCtLoader.getSliceImage(this.state.slice, this.state.windowMode);
+        } catch {
+          realImg = null;
+        }
+      }
+      if (token !== this.renderToken) return;
+
+      ctx.fillStyle = '#04070d';
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = Math.min(w, h) * 0.04;
+      const drawSize = Math.min(w, h) - pad * 2;
+      const dx = (w - drawSize) / 2;
+      const dy = (h - drawSize) / 2;
+      this.drawRect = { x: dx, y: dy, size: drawSize };
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      if (realImg) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(realImg, dx, dy, drawSize, drawSize);
+      }
+
+      const activeStructs = this._getActiveRegionStructures();
+
+      // 半透明结构分区着淡色（无任何多余底影）
+      activeStructs.forEach((s) => {
+        const isSel = !this.state.blindMode && this.state.selectedId === s.id;
+        const isHov = !this.state.blindMode && this.state.hoveredId === s.id;
+        if (!effectiveOverlay && !isSel && !isHov) return;
+        const sx = dx + ((s.x + 1) / 2) * drawSize;
+        const sy = dy + ((s.y + 1) / 2) * drawSize;
+        const rx = (s.rx / 2) * drawSize;
+        const ry = (s.ry / 2) * drawSize;
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = isSel ? `${s.color}66` : isHov ? `${s.color}4d` : `${s.color}2e`;
+        ctx.fill();
+        if (isSel || isHov) {
+          ctx.strokeStyle = isSel ? '#fef08a' : s.color;
+          ctx.lineWidth = (isSel ? 2.0 : 1.3) * dpr;
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // 放射学图谱级「精确靶点 + 引出线 + 外缘防重叠标签」
+      if (effectiveLabels && activeStructs.length > 0) {
+        const centroids = activeStructs.map((s) => ({
+          ...s,
+          x: ((s.x + 1) / 2) * 360,
+          y: ((s.y + 1) / 2) * 360
+        }));
+        this._drawLeaderCallouts(ctx, centroids, dx, dy, drawSize, 360, w, h, dpr);
+      }
+      return;
+    }
 
     const realLungMask64 =
       this.state.useRealCt && this.realCtLoader ? this.realCtLoader.getRealLungMask(this.state.slice) : null;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chest-ct-atlas-pwa-v2.4.0';
+const CACHE_NAME = 'chest-ct-atlas-pwa-v3.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE_ASSETS = [
   './js/data/anatomy-data.js',
   './js/data/bronchoscopy-data.js',
   './js/data/iaslc-nodes.js',
+  './js/data/regions-data.js',
   './js/engine/ct-volume.js',
   './js/engine/real-ct-loader.js',
   './js/views/ct-axial-view.js',

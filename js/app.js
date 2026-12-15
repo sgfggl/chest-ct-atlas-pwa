@@ -6,6 +6,7 @@ import {
 } from './data/anatomy-data.js';
 import { BRONCHOSCOPY_STATIONS } from './data/bronchoscopy-data.js';
 import { IASLC_NODES, IASLC_BY_ID, IASLC_ZONES } from './data/iaslc-nodes.js';
+import { REGION_CONFIGS } from './data/regions-data.js';
 import { RealCtLoader } from './engine/real-ct-loader.js';
 import { CtAxialView } from './views/ct-axial-view.js';
 import { Thorax3DView } from './views/thorax-3d-view.js';
@@ -16,6 +17,7 @@ import { QuizManager } from './views/quiz-manager.js';
 const realCtLoader = new RealCtLoader();
 
 const state = {
+  regionId: 'chest',
   slice: 32,
   windowMode: 'lung',
   showOverlay: true,
@@ -49,6 +51,11 @@ const el = {
   toggleIaslc: document.getElementById('toggleIaslc'),
   toggleOverlay: document.getElementById('toggleOverlay'),
   toggleLabels: document.getElementById('toggleLabels'),
+  regionBar: document.getElementById('regionBar'),
+  rightPaneTitle: document.getElementById('rightPaneTitle'),
+  regionCompanionPanel: document.getElementById('regionCompanionPanel'),
+  companionSub: document.getElementById('companionSub'),
+  companionGrid: document.getElementById('companionGrid'),
 
   bronchModeGroup: document.getElementById('bronchModeGroup'),
   orificePanel: document.getElementById('orificePanel'),
@@ -207,13 +214,132 @@ function isBlindBronch() {
   return Boolean(q && q.active && !q.answered && q.question?.kind === 'bronch_orifice');
 }
 
+function getActiveRegionConfig() {
+  return state.regionId === 'chest' ? null : REGION_CONFIGS[state.regionId] || null;
+}
+
+function getAllActiveStructures() {
+  const cfg = getActiveRegionConfig();
+  return cfg ? cfg.structures : ANATOMY_STRUCTURES;
+}
+
+function findStructureById(id) {
+  if (!id) return null;
+  const cfg = getActiveRegionConfig();
+  if (cfg) {
+    return cfg.structures.find((s) => s.id === id) || null;
+  }
+  return STRUCTURE_BY_ID[id] || null;
+}
+
+function renderCompanionPanel() {
+  const cfg = getActiveRegionConfig();
+  const isChest = !cfg;
+  el.bronchModeGroup.classList.toggle('hidden', !isChest);
+  el.regionCompanionPanel.classList.toggle('hidden', isChest);
+  el.toggleIaslc.closest('.toggle-chip').classList.toggle('hidden', !isChest);
+
+  if (isChest) {
+    el.rightPaneTitle.textContent = '支气管镜视图';
+    el.orificePanel.classList.toggle('hidden', state.bronchMode === 'virtual');
+    el.virtualPanel.classList.toggle('hidden', state.bronchMode !== 'virtual');
+    return;
+  }
+
+  el.rightPaneTitle.textContent = cfg.companionTitle;
+  el.orificePanel.classList.add('hidden');
+  el.virtualPanel.classList.add('hidden');
+  el.companionSub.textContent = cfg.companionSub;
+  el.companionGrid.innerHTML = cfg.companionCards
+    .map(
+      (c) => `
+      <div class="companion-card ${state.selectedId === c.id ? 'active' : ''}" data-comp-id="${c.id}">
+        <div class="companion-card-top">
+          <span class="companion-card-title">${c.title}</span>
+          <span class="badge badge-cyan">${c.tag}</span>
+        </div>
+        <div class="companion-card-desc">${c.desc}</div>
+      </div>`
+    )
+    .join('');
+}
+
+async function switchRegion(regionId) {
+  if (regionId === state.regionId) return;
+  if (quizManager.active) quizManager.stop();
+  if (state.bronchMode === 'virtual') setBronchMode('orifice');
+
+  state.regionId = regionId;
+  el.regionBar.querySelectorAll('.region-pill').forEach((p) => {
+    p.classList.toggle('active', p.dataset.region === regionId);
+  });
+
+  const cfg = getActiveRegionConfig();
+  const winBtns = el.windowModeGroup.querySelectorAll('.seg-btn');
+  const longBtns = el.longitudinalModeGroup.querySelectorAll('.seg-btn');
+
+  if (!cfg) {
+    // 切换回胸部 CT
+    winBtns[0].textContent = '肺窗';
+    winBtns[1].textContent = '纵隔窗';
+    longBtns.forEach((b) => b.classList.remove('hidden'));
+    el.landmarkBar.innerHTML = `
+      <button class="landmark-btn" data-slice="16">胸廓入口</button>
+      <button class="landmark-btn" data-slice="26">主动脉弓</button>
+      <button class="landmark-btn active" data-slice="32">气管隆突</button>
+      <button class="landmark-btn" data-slice="36">肺动脉分叉</button>
+      <button class="landmark-btn" data-slice="46">左心房/中舌叶</button>
+      <button class="landmark-btn" data-slice="58">心脏四腔/基底段</button>
+    `;
+    state.slice = 32;
+    state.windowMode = 'lung';
+    state.selectedKind = 'structure';
+    state.selectedId = 'r_s3';
+    thoraxView.setRegion('chest', './datasets/real-chest-ct/');
+    const ok = await realCtLoader.tryAutoLoadStatic('./datasets/real-chest-ct/');
+    state.useRealCt = ok;
+  } else {
+    // 切换至 头 / 颈 / 鼻咽喉 / 全腹部 CT
+    winBtns[0].textContent = cfg.windows.lung.label;
+    winBtns[1].textContent = cfg.windows.mediastinal.label;
+    longBtns.forEach((b) => {
+      const m = b.dataset.mode;
+      b.classList.toggle('hidden', m === '3d' || m === 'minip');
+      b.classList.toggle('active', m === 'coronal');
+    });
+    el.threeDTools.classList.add('hidden');
+    el.thoraxHint.textContent = `${cfg.nameZh} 真实多平面重建 (MPR) · 上下拖拽青色线同步横切面`;
+    el.landmarkBar.innerHTML = cfg.landmarks
+      .map((lm, i) => `<button class="landmark-btn ${i === 0 ? 'active' : ''}" data-slice="${lm.z}">${lm.label}</button>`)
+      .join('');
+    state.slice = cfg.defaultSlice;
+    state.windowMode = 'lung';
+    state.showIaslc = false;
+    el.toggleIaslc.checked = false;
+    state.selectedKind = 'structure';
+    state.selectedId = cfg.structures[0]?.id || null;
+    thoraxView.setRegion(regionId, cfg.datasetBase);
+    const ok = await realCtLoader.tryAutoLoadStatic(cfg.datasetBase);
+    state.useRealCt = ok;
+  }
+
+  winBtns.forEach((b) => b.classList.toggle('active', b.dataset.win === state.windowMode));
+  syncAllViews();
+  renderCatalog();
+}
+
 function syncAllViews() {
+  const cfg = getActiveRegionConfig();
   el.sliceSlider.value = state.slice;
   const zMm = Math.round(state.slice * 2.5);
-  const levelDesc = getLevelDescription(state.slice);
+  const levelDesc = cfg ? `${cfg.nameZh} · 层面 #${state.slice + 1}` : getLevelDescription(state.slice);
   el.ctSliceBadge.textContent = `Slice ${state.slice + 1} / 100 · Z = ${zMm} mm`;
-  el.ctWindowBadge.textContent = state.windowMode === 'lung' ? '肺窗 W:1500 L:-600' : '纵隔窗 W:350 L:40';
-  el.levelBadge3d.textContent = `层面 #${state.slice + 1} · ${levelDesc}`;
+  el.ctWindowBadge.textContent = cfg
+    ? cfg.windows[state.windowMode].badge
+    : state.windowMode === 'lung'
+      ? '肺窗 W:1500 L:-600'
+      : '纵隔窗 W:350 L:40';
+  el.levelBadge3d.textContent = cfg ? levelDesc : `层面 #${state.slice + 1} · ${levelDesc}`;
 
   const realInfo = state.useRealCt ? realCtLoader.getInfo() : null;
   el.ctDataSourceBadge.classList.toggle('hidden', !realInfo);
@@ -234,18 +360,20 @@ function syncAllViews() {
   if (nearestBtn && minDiff <= 8) nearestBtn.classList.add('active');
 
   ctView.update({
+    regionId: state.regionId,
+    regionConfig: cfg,
     slice: state.slice,
     windowMode: state.windowMode,
     showOverlay: state.showOverlay,
     showLabels: state.showLabels,
-    showIaslc: state.showIaslc,
+    showIaslc: state.regionId === 'chest' && state.showIaslc,
     blindMode: isBlindCt(),
     blindIaslc: isBlindIaslc(),
     useRealCt: state.useRealCt,
     selectedId: state.selectedKind === 'structure' ? state.selectedId : null,
     selectedIaslcId: state.selectedKind === 'iaslc' ? state.selectedIaslcId : null,
     hoveredId: state.hoveredId,
-    vbTip: state.bronchMode === 'virtual' ? state.vbTip : null
+    vbTip: state.regionId === 'chest' && state.bronchMode === 'virtual' ? state.vbTip : null
   });
 
   thoraxView.update({
@@ -253,20 +381,22 @@ function syncAllViews() {
     selectedId: state.selectedKind === 'structure' ? state.selectedId : null,
     selectedIaslcId: state.selectedKind === 'iaslc' ? state.selectedIaslcId : null,
     hoveredId: state.hoveredId,
-    showIaslc: state.showIaslc,
-    vbTip: state.bronchMode === 'virtual' ? state.vbTip : null
+    showIaslc: state.regionId === 'chest' && state.showIaslc,
+    vbTip: state.regionId === 'chest' && state.bronchMode === 'virtual' ? state.vbTip : null
   });
 
-  bronchView.update({
-    stationId: state.stationId,
-    selectedId: state.selectedKind === 'structure' ? state.selectedId : null,
-    hideLabels: isBlindBronch()
-  });
-
-  if (state.bronchMode === 'real') {
-    syncRealBronchVideo(false);
+  if (state.regionId === 'chest') {
+    bronchView.update({
+      stationId: state.stationId,
+      selectedId: state.selectedKind === 'structure' ? state.selectedId : null,
+      hideLabels: isBlindBronch()
+    });
+    if (state.bronchMode === 'real') {
+      syncRealBronchVideo(false);
+    }
   }
 
+  renderCompanionPanel();
   renderInspector();
 }
 
@@ -291,7 +421,7 @@ function handleStructureSelection(id, options = {}) {
       return;
     }
   }
-  const st = STRUCTURE_BY_ID[id];
+  const st = findStructureById(id);
   if (!st) return;
   state.selectedKind = 'structure';
   state.selectedId = id;
@@ -301,8 +431,15 @@ function handleStructureSelection(id, options = {}) {
   }
   if (options.jumpSlice) {
     state.slice = st.typicalZ;
-    // 跳转到血管/心脏器官自动切纵隔窗，跳转到肺段/气道自动切肺窗
-    const wantWin = st.category === 'vessel' || st.category === 'organ' ? 'mediastinal' : 'lung';
+    // 自动切至对应窗位
+    const wantWin =
+      state.regionId === 'chest'
+        ? st.category === 'vessel' || st.category === 'organ'
+          ? 'mediastinal'
+          : 'lung'
+        : st.win === 'mediastinal'
+          ? 'mediastinal'
+          : 'lung';
     if (state.windowMode !== wantWin) {
       state.windowMode = wantWin;
       el.windowModeGroup.querySelectorAll('.seg-btn').forEach((b) => {
@@ -431,7 +568,7 @@ function renderInspector() {
     return;
   }
 
-  const st = STRUCTURE_BY_ID[state.selectedId];
+  const st = findStructureById(state.selectedId);
   if (!st) return;
 
   el.inspCategory.textContent = CATEGORY_LABELS[st.category] || '解剖结构';
@@ -606,9 +743,22 @@ el.btnJumpBestSlice.addEventListener('click', () => {
     const n = IASLC_BY_ID[state.selectedIaslcId];
     if (n) setSlice(n.typicalZ);
   } else {
-    const st = STRUCTURE_BY_ID[state.selectedId];
+    const st = findStructureById(state.selectedId);
     if (st) setSlice(st.typicalZ);
   }
+});
+
+// 部位切换与副屏对照卡片点击
+el.regionBar.addEventListener('click', (e) => {
+  const pill = e.target.closest('.region-pill');
+  if (!pill) return;
+  switchRegion(pill.dataset.region);
+});
+
+el.companionGrid.addEventListener('click', (e) => {
+  const card = e.target.closest('.companion-card');
+  if (!card || !card.dataset.compId) return;
+  handleStructureSelection(card.dataset.compId, { jumpSlice: true });
 });
 
 window.addEventListener('keydown', (e) => {
@@ -630,7 +780,7 @@ el.searchInput.addEventListener('input', () => {
     return;
   }
 
-  const structMatches = ANATOMY_STRUCTURES.filter(
+  const structMatches = getAllActiveStructures().filter(
     (s) =>
       s.nameZh.toLowerCase().includes(q) ||
       s.nameEn.toLowerCase().includes(q) ||
@@ -642,25 +792,28 @@ el.searchInput.addEventListener('input', () => {
     id: s.id,
     title: s.nameZh,
     sub: `${s.code} · ${s.nameEn}`,
-    badge: CATEGORY_LABELS[s.category].split(' ')[0],
+    badge: (CATEGORY_LABELS[s.category] || '解剖').split(' ')[0],
     badgeClass: s.category
   }));
 
-  const iaslcMatches = IASLC_NODES.filter(
-    (n) =>
-      n.station.toLowerCase().includes(q) ||
-      n.nameZh.toLowerCase().includes(q) ||
-      n.nameEn.toLowerCase().includes(q) ||
-      'iaslc'.includes(q) ||
-      '淋巴结'.includes(q)
-  ).map((n) => ({
-    kind: 'iaslc',
-    id: n.id,
-    title: n.nameZh,
-    sub: `IASLC ${n.station} · ${n.ebusAccessible ? 'EBUS可及' : 'EUS/外科'}`,
-    badge: 'IASLC',
-    badgeClass: 'iaslc'
-  }));
+  const iaslcMatches =
+    state.regionId === 'chest'
+      ? IASLC_NODES.filter(
+          (n) =>
+            n.station.toLowerCase().includes(q) ||
+            n.nameZh.toLowerCase().includes(q) ||
+            n.nameEn.toLowerCase().includes(q) ||
+            'iaslc'.includes(q) ||
+            '淋巴结'.includes(q)
+        ).map((n) => ({
+          kind: 'iaslc',
+          id: n.id,
+          title: n.nameZh,
+          sub: `IASLC ${n.station} · ${n.ebusAccessible ? 'EBUS可及' : 'EUS/外科'}`,
+          badge: 'IASLC',
+          badgeClass: 'iaslc'
+        }))
+      : [];
 
   const matches = [...iaslcMatches, ...structMatches].slice(0, 14);
   if (matches.length === 0) {
@@ -719,10 +872,11 @@ function renderCatalog() {
     return;
   }
 
+  const activeList = getAllActiveStructures();
   const list =
     state.catalogFilter === 'all'
-      ? ANATOMY_STRUCTURES
-      : ANATOMY_STRUCTURES.filter((s) => s.category === state.catalogFilter);
+      ? activeList
+      : activeList.filter((s) => s.category === state.catalogFilter);
 
   el.catalogList.innerHTML = list
     .map(

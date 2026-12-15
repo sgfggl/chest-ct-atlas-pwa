@@ -19,8 +19,8 @@
       <div class="brand">
         <img src="./icons/icon.svg" alt="logo" class="brand-icon" />
         <div class="brand-text">
-          <h1>胸部CT三维解剖与气管镜肺段图谱</h1>
-          <span class="brand-sub">CT横切面 · 3D立体纵向 · IASLC淋巴结 · V2虚拟支气管镜</span>
+          <h1>全身 CT 三维解剖与内镜对照图谱</h1>
+          <span class="brand-sub">胸 · 头 · 颈 · 鼻咽喉 · 全腹真实 CT 联动与临床速查</span>
         </div>
       </div>
 
@@ -35,6 +35,15 @@
         <button id="btnInstallPwa" class="btn btn-primary hidden" title="安装到桌面">安装</button>
       </div>
     </header>
+
+    <!-- Anatomical Region Switcher Bar (Chest / Head / Neck / ENT / Abdomen) -->
+    <nav class="region-bar" id="regionBar" aria-label="CT 解剖部位切换">
+      <button class="region-pill active" data-region="chest">胸部 CT</button>
+      <button class="region-pill" data-region="head">头部 CT</button>
+      <button class="region-pill" data-region="neck">颈部 CT</button>
+      <button class="region-pill" data-region="ent">鼻咽喉 CT</button>
+      <button class="region-pill" data-region="abdomen">全腹部 CT</button>
+    </nav>
 
     <!-- Blind-Test Quiz Banner (Hidden unless Quiz Mode active) -->
     <section id="quizBanner" class="quiz-banner hidden" aria-live="polite">
@@ -158,11 +167,11 @@
         </div>
       </section>
 
-      <!-- Pane 3: Bronchoscopy & V2 Virtual Fly-Through + Inspector -->
+      <!-- Pane 3: Bronchoscopy / Region Clinical Correlation + Inspector -->
       <section class="pane pane-bronch" data-panel="bronch">
         <div class="pane-header">
           <div class="pane-title-group">
-            <h2>支气管镜视图</h2>
+            <h2 id="rightPaneTitle">支气管镜视图</h2>
             <div class="segmented-control" id="bronchModeGroup">
               <button class="seg-btn active" data-bmode="orifice">开口对照</button>
               <button class="seg-btn" data-bmode="real">临床实拍</button>
@@ -172,6 +181,12 @@
         </div>
 
         <div class="bronch-body">
+          <!-- Region Clinical Correlation Cards (Head / Neck / ENT / Abdomen) -->
+          <div id="regionCompanionPanel" class="region-companion hidden">
+            <div class="companion-sub" id="companionSub"></div>
+            <div class="companion-grid" id="companionGrid"></div>
+          </div>
+
           <!-- Mode A: Orifice Station Navigation -->
           <div id="orificePanel" class="bronch-subpanel">
             <div class="bronch-nav">
